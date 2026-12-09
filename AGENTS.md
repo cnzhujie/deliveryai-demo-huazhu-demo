@@ -28,6 +28,7 @@ src/
 ├── hooks/useViewRoute.ts  # 视图 ↔ URL hash 双向同步（含深链接/非法地址纠正）
 ├── lib/utils.ts           # cn（类名合并）、money（¥ 格式化）
 ├── components/            # 页面组件（HomeView/WelcomeView/MenuView/OrderView/CheckoutView 对应各视图）；通用件在 components/ui/（button、dialog）
+├── test/setup.ts          # Vitest + jsdom 环境 polyfill（Radix Dialog 所需）
 └── assets/                # hotpot/broth/beef/vegetables 图片
 e2e/super-spicy.spec.ts    # 超级辣风险提示 E2E 验收
 e2e/view-routing.spec.ts   # 视图 URL hash 路由 E2E 验收
@@ -69,6 +70,7 @@ playwright.config.ts       # E2E 配置
 | `npm ci` / `npm install` | 安装依赖（缺 `node_modules` 时先装） |
 | `npm run build` | `tsc -b && vite build`，产物到 `dist/` |
 | `npm run lint` | ESLint，零警告通过 |
+| `npm test` | Vitest 单元测试（jsdom；用例与实现同目录，`*.test.ts(x)`） |
 | `npx tsc -b --noEmit` | 仅类型检查 |
 | `npx playwright test` | E2E，webServer 自动拉起 `npm run dev` |
 

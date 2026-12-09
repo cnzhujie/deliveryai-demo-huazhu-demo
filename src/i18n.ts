@@ -70,6 +70,17 @@ const resources = {
         enter: '进入点餐',
         img_alt: '热气腾腾的火锅',
       },
+      home: {
+        recommend: {
+          title: '今日推荐',
+          desc: '四道招牌，绑定桌台后即可点选',
+          hint: '左右滑动查看更多',
+          select_table_title: '选择桌台，开始点餐',
+          select_table_desc: '已选「{{dish}}」，请选择桌台继续。',
+          cancel: '再看看',
+          card_aria: '推荐菜 {{dish}}，{{price}} 起',
+        },
+      },
       menu: {
         hero_badge: '今日好味已备齐',
         hero_title: '想吃什么，一起点。',
@@ -307,6 +318,17 @@ const resources = {
         you_at: 'You are at',
         enter: 'Start Ordering',
         img_alt: 'Steaming hotpot',
+      },
+      home: {
+        recommend: {
+          title: "Today's Picks",
+          desc: 'Four signature dishes — bind a table to start ordering',
+          hint: 'Swipe for more',
+          select_table_title: 'Choose a Table to Continue',
+          select_table_desc: 'Selected "{{dish}}". Choose a table to continue.',
+          cancel: 'Keep Browsing',
+          card_aria: 'Recommended dish {{dish}}, from {{price}}',
+        },
       },
       menu: {
         hero_badge: "Today's best flavors are ready",
