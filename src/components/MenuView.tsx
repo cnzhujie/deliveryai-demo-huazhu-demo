@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Check, Flame, Plus, Search, Sparkles, Users } from 'lucide-react'
-import { categories, products } from '@/data/menu'
+import { categories, getProduct, products } from '@/data/menu'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { money, uid } from '@/lib/utils'
@@ -11,9 +11,11 @@ interface MenuViewProps {
   diners: string[]
   soldOut: string[]
   onAdd: (item: CartItem) => void
+  presetProductId?: string | null
+  onPresetConsumed?: () => void
 }
 
-export function MenuView({ diners, soldOut, onAdd }: MenuViewProps) {
+export function MenuView({ diners, soldOut, onAdd, presetProductId, onPresetConsumed }: MenuViewProps) {
   const { t } = useTranslation()
   const [category, setCategory] = useState('menu.cat.recommend')
   const [search, setSearch] = useState('')
@@ -49,12 +51,27 @@ export function MenuView({ diners, soldOut, onAdd }: MenuViewProps) {
     return matchCategory && matchSearch
   }), [category, search, t])
 
-  const openSpec = (product: Product) => {
+  const openSpec = useCallback((product: Product) => {
     setSelected(product)
     setPortion(product.options?.portion?.[1] || product.options?.portion?.[0] || '')
     setFlavor(product.options?.flavor?.[0] || '')
     setSpicy(product.options?.spicy?.[0] || '')
-  }
+  }, [])
+
+  // 消费首页推荐菜传入的待打开菜品：只打开规格弹窗，不自动加购；
+  // ref 防止 StrictMode / 依赖变化导致重复弹窗，清空后重置以支持再次进入。
+  const presetOpenedRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!presetProductId) {
+      presetOpenedRef.current = null
+      return
+    }
+    if (presetOpenedRef.current === presetProductId) return
+    presetOpenedRef.current = presetProductId
+    const product = getProduct(presetProductId)
+    if (product) openSpec(product)
+    onPresetConsumed?.()
+  }, [presetProductId, openSpec, onPresetConsumed])
 
   const addSelected = () => {
     if (!selected) return

@@ -53,6 +53,8 @@ export default function App() {
   const [serviceOpen, setServiceOpen] = useState(false)
   const [consoleOpen, setConsoleOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
+  // 首页推荐菜 → 点餐页的待打开菜品；消费后立即清空，不写入 URL 与 reducer
+  const [presetProductId, setPresetProductId] = useState<string | null>(null)
   const cartTotal = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const waitingServices = state.services.filter((service) => service.status === 'waiting').length
 
@@ -74,6 +76,11 @@ export default function App() {
   }, [i18n.language, t])
 
   const changeView = (view: ViewName) => dispatch({ type: 'SET_VIEW', view })
+  const bindTable = useCallback((table: string, productId?: string) => {
+    setPresetProductId(productId ?? null)
+    dispatch({ type: 'BIND_TABLE', table })
+  }, [])
+  const consumePreset = useCallback(() => setPresetProductId(null), [])
   const submitOrder = () => {
     dispatch({ type: 'SUBMIT_ORDER' })
     setCartOpen(false)
@@ -87,7 +94,7 @@ export default function App() {
   }
 
   if (state.view === 'home' || !state.table) {
-    return <HomeView onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} />
+    return <HomeView soldOut={state.soldOut} onBind={bindTable} />
   }
 
   if (state.view === 'welcome') {
@@ -112,7 +119,13 @@ export default function App() {
       {state.view === 'menu' && (
         <main className="mx-auto grid max-w-7xl gap-6 px-4 py-5 pb-28 lg:grid-cols-3 lg:px-6 lg:py-7 lg:pb-8">
           <div className="lg:col-span-2">
-            <MenuView diners={state.diners} soldOut={state.soldOut} onAdd={(item) => dispatch({ type: 'ADD_CART', item })} />
+            <MenuView
+              diners={state.diners}
+              soldOut={state.soldOut}
+              onAdd={(item) => dispatch({ type: 'ADD_CART', item })}
+              presetProductId={presetProductId}
+              onPresetConsumed={consumePreset}
+            />
           </div>
           <aside className="hidden lg:block">
             <div className="sticky top-28">
@@ -151,7 +164,7 @@ export default function App() {
         onStage={(stage) => dispatch({ type: 'SET_STAGE', stage })}
         onSoldOut={(productId) => dispatch({ type: 'TOGGLE_SOLD_OUT', productId })}
         onRespond={() => dispatch({ type: 'RESPOND_SERVICES' })}
-        onReset={() => { dispatch({ type: 'RESET' }); setConsoleOpen(false) }}
+        onReset={() => { dispatch({ type: 'RESET' }); setPresetProductId(null); setConsoleOpen(false) }}
       />
 
       <Dialog open={cartOpen} onOpenChange={setCartOpen}>
